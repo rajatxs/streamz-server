@@ -1,11 +1,4 @@
-import {
-    handlePostGetList_v1,
-    handlePostGet_v1,
-    handlePostCreate_v1,
-    handlePostUpload_v1,
-    handlePostThumbUpload_v1,
-    handlePostDelete_v1,
-} from '../handlers/post.js';
+import postHandlers from '../handlers/post.handler.js';
 
 /**
  * Register all post related API routes
@@ -13,19 +6,19 @@ import {
  * @type {import('fastify').FastifyPluginCallback}
  * @returns {void}
  */
-export function postApiRoutes_v1(instance, options, done) {
+export default function postApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
         onRequest: instance.basicAuth,
-        handler: handlePostGetList_v1,
+        handler: postHandlers.getPosts_v1,
     });
 
     instance.route({
         method: 'GET',
         url: '/:id',
         onRequest: instance.basicAuth,
-        handler: handlePostGet_v1,
+        handler: postHandlers.getPost_v1,
     });
 
     instance.route({
@@ -62,28 +55,22 @@ export function postApiRoutes_v1(instance, options, done) {
             },
         },
         onRequest: instance.basicAuth,
-        handler: handlePostCreate_v1,
+        handler: postHandlers.createPost_v1,
     });
 
     instance.route({
         method: 'POST',
-        url: '/:mid/upload',
+        url: '/:id/thumb',
         onRequest: instance.basicAuth,
-        handler: handlePostUpload_v1,
-    });
-
-    instance.route({
-        method: 'POST',
-        url: '/:mid/thumb',
-        onRequest: instance.basicAuth,
-        handler: handlePostThumbUpload_v1,
+        handler: postHandlers.uploadPostThumbnail_v1,
     });
 
     instance.route({
         method: 'DELETE',
-        url: '/:mid',
+        url: '/:id',
         onRequest: instance.basicAuth,
-        handler: handlePostDelete_v1,
+        handler: postHandlers.deletePost_v1,
     });
+
     done();
 }
