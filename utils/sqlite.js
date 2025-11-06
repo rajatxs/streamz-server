@@ -70,45 +70,74 @@ export function runStatement(query, params = []) {
     stmt.run(params);
 }
 
-function prescript() {
+/**
+ * Run prescript queries
+ * @returns {Promise<void>}
+ */
+export function runPrescript() {
     const queries = {
         CREATE_TABLE_USERS: `
             CREATE TABLE IF NOT EXISTS \`users\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                enabled BOOLEAN DEFAULT 1,
                 uname VARCHAR(12) NOT NULL UNIQUE,
                 name VARCHAR(60),
                 pswd_hash TEXT NOT NULL,
-                active BOOLEAN DEFAULT 1,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
+                updated_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
         CREATE_TABLE_POSTS: `
             CREATE TABLE IF NOT EXISTS \`posts\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(100) DEFAULT "New post",
-                desc TEXT,
-                state VARCHAR(12) DEFAULT "created",
+                slug CHAR(36) NOT NULL UNIQUE,
+                title VARCHAR(100) NOT NULL,
                 public BOOLEAN DEFAULT 1,
+                desc TEXT,
                 url TEXT,
                 user_id INTEGER REFERENCES users(id),
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
+                updated_at INTEGER DEFAULT (STRFTIME('%s','now'))
+            );
+        `,
+        CREATE_TABLE_TAGS: `
+            CREATE TABLE IF NOT EXISTS \`tags\` (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name VARCHAR(60) NOT NULL UNIQUE,
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
+            );
+        `,
+        CREATE_TABLE_POST_TAGS: `
+            CREATE TABLE IF NOT EXISTS \`post_tags\` (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                post_id INTEGER REFERENCES posts(id),
+                tag_id INTEGER REFERENCES tags(id),
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
         CREATE_VIEW_USERS: `
             CREATE VIEW IF NOT EXISTS \`users_active_view\` AS 
-            SELECT id, uname, name, pswd_hash, active,
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at, 
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', updated_at) AS updated_at 
-            FROM users WHERE active=1 ORDER BY id DESC;
+            SELECT id, uname, name, pswd_hash, enabled, created_at, updated_at 
+            FROM users WHERE enabled=1 ORDER BY id DESC;
         `,
         CREATE_VIEW_POSTS: `
             CREATE VIEW IF NOT EXISTS \`posts_public_view\` AS 
-            SELECT id, title, desc, state, public, url, user_id,
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at, 
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', updated_at) AS updated_at 
-            FROM posts WHERE public=1 ORDER BY id DESC;
+            SELECT 
+                post.id, 
+                post.slug, 
+                post.title, 
+                post.public, 
+                post.desc, 
+                post.url, 
+                post.user_id, 
+                post.created_at, 
+                post.updated_at, 
+                user.uname AS user_uname, 
+                user.name AS user_name 
+            FROM posts AS post
+            JOIN users AS user ON post.user_id = user.id 
+            WHERE user.enabled=1 AND post.public=1 
+            ORDER BY post.id DESC;
         `,
     };
 
@@ -159,8 +188,8 @@ export async function openSQLiteDatabase(setup = true) {
             message: `Opened ${dbFile}`,
         });
 
-        if (setup) {
-            await prescript();
+        if (instance) {
+            await runPrescript();
         }
     } catch (error) {
         logger.log({
