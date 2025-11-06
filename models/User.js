@@ -1,6 +1,11 @@
+import { parseUnixTime } from '../utils/common.js';
+
 export class User {
     /** @type {number} */
     id = NaN;
+
+    /** @type {boolean} */
+    enabled = true;
 
     /** @type {string} */
     username = '';
@@ -10,9 +15,6 @@ export class User {
 
     /** @type {string} */
     passwordHash = '';
-
-    /** @type {boolean} */
-    active = true;
 
     /** @type {Date} */
     createdAt = new Date();
@@ -29,12 +31,12 @@ export class User {
         const user = new User();
 
         user.id = row.id;
+        user.enabled = Boolean(row.enabled);
         user.username = row.uname;
         user.name = row.name;
         user.passwordHash = row.pswd_hash;
-        user.active = Boolean(row.active);
-        user.createdAt = new Date(row.created_at);
-        user.updatedAt = new Date(row.updated_at);
+        user.createdAt = parseUnixTime(row.created_at);
+        user.updatedAt = parseUnixTime(row.updated_at);
         return user;
     }
 }
@@ -48,6 +50,9 @@ export class UserPublicInfo {
 
     /** @type {string} */
     name = '';
+    
+    /** @type {Date} */
+    createdAt = new Date();
 
     /**
      * Parse `UserPublicInfo` from database row
@@ -60,6 +65,7 @@ export class UserPublicInfo {
         info.id = row.id;
         info.username = row.uname;
         info.name = row.name;
+        info.createdAt = parseUnixTime(row.created_at);
         return info;
     }
 }
