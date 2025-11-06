@@ -6,8 +6,9 @@ import FastifyBasicAuth from '@fastify/basic-auth';
 import FastifyRequestContext from '@fastify/request-context';
 import config from '../config.js';
 import logger from '../utils/logger.js';
-import { requestValidator } from './handlers/auth.js';
-import { apiRoutes } from './routes/routes.js';
+import authHandlers from './handlers/auth.handlers.js';
+import userApiRoutes from './routes/user.route.js';
+import postApiRoutes from './routes/post.route.js';
 
 /** @type {import('fastify').FastifyInstance} */
 var instance;
@@ -69,7 +70,7 @@ export async function startServerInstance(options) {
         decorateReply: false,
     });
     instance.register(FastifyBasicAuth, {
-        validate: requestValidator,
+        validate: authHandlers.requestValidator,
     });
 
     instance.register(FastifyRequestContext, {
@@ -77,7 +78,29 @@ export async function startServerInstance(options) {
         defaultStoreValues: {},
     });
 
-    instance.register(apiRoutes, { prefix: '/api' });
+    instance.route({
+        method: 'GET',
+        url: '/ping',
+        handler(req, reply) {
+            return reply.status(200).send({
+                message: 'Pong!',
+            });
+        },
+    });
+
+    instance.route({
+        method: 'GET',
+        url: '/verify',
+        onRequest: instance.basicAuth,
+        handler(req, reply) {
+            return reply.status(200).send({
+                message: 'Ok',
+            });
+        },
+    });
+
+    instance.register(userApiRoutes, { prefix: '/api/v1/user' });
+    instance.register(postApiRoutes, { prefix: '/api/v1/post' });
 
     instance.addHook('preHandler', function (request, reply, done) {
         const page = Number(request.query.page) || 1;

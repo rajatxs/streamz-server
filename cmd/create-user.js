@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import { existsSync } from 'fs';
 import { genSalt, hash } from 'bcryptjs';
 import config from '../config.js';
-import { createUser, isUsernameExists } from '../services/user.js';
+import userService from '../services/user.service.js';
 import { openSQLiteDatabase, closeSQLiteDatabase } from '../utils/sqlite.js';
 import logger from '../utils/logger.js';
 
@@ -66,7 +66,7 @@ createUserCommand.action(
         }
 
         // check for username availibility
-        if (await isUsernameExists(username)) {
+        if (await userService.isUsernameExists(username)) {
             logger.log({
                 level: 'error',
                 label: 'cmd:create-user',
@@ -78,7 +78,7 @@ createUserCommand.action(
 
         // create user entry
         try {
-            userId = await createUser({ username, name, passwordHash });
+            userId = await userService.create({ username, name, passwordHash });
         } catch (error) {
             logger.log({
                 level: 'error',

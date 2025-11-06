@@ -23,7 +23,7 @@ async function terminate() {
 
 startCommand.option('-h, --host <string>', 'server hostname', '127.0.0.1');
 startCommand.option('-p, --port <number>', 'server port', '8227');
-startCommand.option('-r, --root <string>', 'data root directory', join(homedir(), '.stzdata'));
+startCommand.option('-r, --root <string>', 'data root directory', config.DEFAULT_DATA_DIR);
 startCommand.description('start the media server');
 startCommand.action(async function (options) {
     process.on('SIGTERM', terminate);
