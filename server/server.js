@@ -80,7 +80,7 @@ export async function startServerInstance(options) {
 
     instance.route({
         method: 'GET',
-        url: '/ping',
+        url: '/api/v1/ping',
         handler(req, reply) {
             return reply.status(200).send({
                 message: 'Pong!',
@@ -90,7 +90,7 @@ export async function startServerInstance(options) {
 
     instance.route({
         method: 'GET',
-        url: '/verify',
+        url: '/api/v1/verify',
         onRequest: instance.basicAuth,
         handler(req, reply) {
             return reply.status(200).send({
