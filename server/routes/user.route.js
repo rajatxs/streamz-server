@@ -14,5 +14,16 @@ export default function userApiRoutes_v1(instance, options, done) {
         handler: userHandlers.getCurrentUserInfo_v1,
     });
 
+    instance.route({
+        method: 'GET',
+        url: '/verify',
+        preHandler: instance.basicAuth,
+        handler(req, reply) {
+            return reply.status(200).send({
+                message: 'Ok',
+            });
+        },
+    });
+
     done();
 }

@@ -88,17 +88,6 @@ export async function startServerInstance(options) {
         },
     });
 
-    instance.route({
-        method: 'GET',
-        url: '/api/v1/verify',
-        onRequest: instance.basicAuth,
-        handler(req, reply) {
-            return reply.status(200).send({
-                message: 'Ok',
-            });
-        },
-    });
-
     instance.register(userApiRoutes, { prefix: '/api/v1/user' });
     instance.register(postApiRoutes, { prefix: '/api/v1/post' });
 
