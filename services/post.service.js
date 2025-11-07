@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { parseDateToUnixTime } from '../utils/common.js';
 import { Post } from '../models/Post.js';
 import { getRow, getRows, insertRow, updateRow, deleteRow } from '../utils/sqlite.js';
+import { Tag } from '../models/Tag.js';
 
 export default {
     /**
@@ -49,6 +50,20 @@ export default {
         } else {
             return [];
         }
+    },
+
+    /**
+     * Returns a list of tags by post id
+     * @param {number} postId
+     * @returns {Promise<Tag[]>}
+     */
+    async getTagsById(postId) {
+        const rows = await getRows(
+            'SELECT tag.* FROM tags AS tag JOIN post_tags AS pt ON tag.id=pt.tag_id WHERE pt.post_id=? ORDER BY tag.name ASC;',
+            [postId],
+        );
+
+        return Array.isArray(rows) ? rows.map(Tag.fromRow) : [];
     },
 
     /**

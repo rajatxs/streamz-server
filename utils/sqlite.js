@@ -18,6 +18,7 @@ export function getRow(query, params = []) {
  * Reads multiple rows from database collection
  * @param {string} query
  * @param {any[]} params
+ * @returns {Promise<Array>}
  */
 export function getRows(query, params = []) {
     return instance.prepare(query).all(params);
