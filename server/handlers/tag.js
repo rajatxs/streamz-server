@@ -1,4 +1,4 @@
-import { getAllTags, getTagsByPostId, insertTag, deleteTag } from '../../services/tag.js';
+import { getAllTags, getTagsByVideoId, insertTag, deleteTag } from '../../services/tag.js';
 import { Tag } from '../../models/Tag.js';
 import logger from '../../utils/logger.js';
 
@@ -39,10 +39,10 @@ export async function handleGetTagList_v1(request, reply) {
     let list = [];
 
     /** @type {string} */
-    const postId = Number(request.params.pid);
+    const videoId = Number(request.params.pid);
 
     try {
-        list = await getTagsByPostId(postId);
+        list = await getTagsByVideoId(videoId);
     } catch (error) {
         logger.log({
             level: 'error',
@@ -84,8 +84,8 @@ export async function handleCreateTag_v1(request, reply) {
     try {
         insertId = await insertTag({
             id: tag,
-            postId: request.body.postId,
-            userId,
+            name: tag,
+            createdAt: new Date(),
         });
     } catch (error) {
         if (error.code === 'SQLITE_CONSTRAINT') {
@@ -96,7 +96,7 @@ export async function handleCreateTag_v1(request, reply) {
         } else {
             logger.log({
                 level: 'error',
-                label: 'handler:post:handleCreateTag_v1',
+                label: 'handler:tag:handleCreateTag_v1',
                 message: error.message,
             });
 
@@ -121,10 +121,10 @@ export async function handleDeleteTag_v1(request, reply) {
     let tag = request.params.tid;
 
     /** @type {number} */
-    let postId = Number(request.params.pid);
+    let videoId = Number(request.params.pid);
 
     try {
-        await deleteTag(postId, tag);
+        await deleteTag(videoId, tag);
     } catch (error) {
         logger.log({
             level: 'error',

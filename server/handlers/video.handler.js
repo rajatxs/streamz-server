@@ -1,22 +1,22 @@
 import util from 'util';
 import { join } from 'path';
-import { Post } from '../../models/Post.js';
+import { Video } from '../../models/Video.js';
 import { createWriteStream, existsSync } from 'fs';
 import { rename, rm } from 'fs/promises';
 import { pipeline } from 'stream';
 import logger from '../../utils/logger.js';
 import config from '../../config.js';
-import postService from '../../services/post.service.js';
+import videoService from '../../services/video.service.js';
 
 const pump = util.promisify(pipeline);
 
 export default {
     /**
-     * Returns a list of posts
+     * Returns a list of videos
      * @type {import('fastify').RouteHandler}
      * @version 1
      */
-    async getPosts_v1(request, reply) {
+    async getVideos_v1(request, reply) {
         /** @type {number} */
         const limit = request.requestContext.get('pageLimit');
 
@@ -26,24 +26,24 @@ export default {
         /** @type {string} */
         const query = request.query.q || '';
 
-        /** @type {Post[]} */
+        /** @type {Video[]} */
         let list = [];
 
         try {
             if (typeof query === 'string' && query.length > 0) {
-                list = await postService.getByQuery(query, { limit, offset });
+                list = await videoService.getByQuery(query, { limit, offset });
             } else {
-                list = await postService.getAll({ limit, offset });
+                list = await videoService.getAll({ limit, offset });
             }
         } catch (error) {
             logger.log({
                 level: 'error',
-                label: 'handler:post:getPosts_v1',
+                label: 'handler:video:getVideos_v1',
                 message: error.message,
             });
 
             return reply.status(500).send({
-                message: 'Failed to get posts',
+                message: 'Failed to get videos',
             });
         }
 
@@ -51,80 +51,78 @@ export default {
     },
 
     /**
-     * Returns a post by id
+     * Returns a video by id
      * @type {import('fastify').RouteHandler}
      * @version 1
      */
-    async getPost_v1(request, reply) {
+    async getVideo_v1(request, reply) {
         /** @type {number} */
         const id = Number(request.params.id);
 
-        /** @type {Post|null} */
-        let post;
+        /** @type {Video|null} */
+        let video;
 
         try {
-            post = await postService.get(id);
+            video = await videoService.get(id);
         } catch (error) {
             logger.log({
                 level: 'error',
-                label: 'handler:post:getPost_v1',
+                label: 'handler:video:getVideo_v1',
                 message: error.message,
             });
 
             return reply.status(500).send({
-                message: 'Failed to get post',
+                message: 'Failed to get video',
             });
         }
 
-        return reply.status(200).send(post);
+        return reply.status(200).send(video);
     },
 
     /**
-     * Creates a new post
+     * Creates a new video
      * @type {import('fastify').RouteHandler}
      * @version 1
      */
-    async createPost_v1(request, reply) {
-        /** @type {Post} */
-        const post = request.body;
+    async createVideo_v1(request, reply) {
+        /** @type {Video} */
+        const video = request.body;
 
         /** @type {number} */
         const userId = Number(Reflect.get(request, 'userId'));
 
         try {
-            const id = await postService.create({
-                title: post.title,
-                description: post.description,
-                public: post.public,
-                url: post.url,
+            const id = await videoService.create({
+                title: video.title,
+                description: video.description,
+                public: video.public,
+                url: video.url,
                 userId,
             });
 
-            console.log(id);
-
-            const postDetail = await postService.get(id);
-            return reply.status(201).send(postDetail);
+            const videoDetail = await videoService.get(id);
+            return reply.status(201).send(videoDetail);
         } catch (error) {
             logger.log({
                 level: 'error',
-                label: 'handler:post:createPost_v1',
+                label: 'handler:video:createVideo_v1',
                 message: error.message,
             });
 
             return reply.status(500).send({
-                message: 'Failed to create post',
+                message: 'Failed to create video',
             });
         }
     },
 
     /**
-     * Uploads a post thumbnail
+     * Uploads a video thumbnail
      * @type {import('fastify').RouteHandler}
      * @version 1
      */
-    async uploadPostThumbnail_v1(request, reply) {
+    async uploadVideoThumbnail_v1(request, reply) {
         /** @type {number} */
-        const postId = Number(request.params.id);
+        const videoId = Number(request.params.id);
 
         /** @type {number} */
         const userId = Number(Reflect.get(request, 'userId'));
@@ -138,58 +136,58 @@ export default {
             });
         }
 
-        // Check post registry
-        if ((await postService.checkOwnership(postId, userId)) === false) {
+        // Check video registry
+        if ((await videoService.checkOwnership(videoId, userId)) === false) {
             return reply.status(404).send({
-                message: 'Post not found',
+                message: 'Video not found',
             });
         }
 
-        const filePath = join(config.thumbDir, `${postId.toString()}.jpeg`);
+        const filePath = join(config.thumbDir, `${videoId.toString()}.jpeg`);
         await pump(data.file, createWriteStream(filePath));
 
         return reply.status(200).send({
-            message: 'Post thumbnail uploaded',
+            message: 'Video thumbnail uploaded',
         });
     },
 
-    async deletePost_v1(request, reply) {
+    async deleteVideo_v1(request, reply) {
         /** @type {number} */
-        const postId = Number(request.params.id);
+        const videoId = Number(request.params.id);
 
         /** @type {number} */
         const userId = Number(Reflect.get(request, 'userId'));
 
-        if ((await postService.checkOwnership(postId, userId)) === false) {
+        if ((await videoService.checkOwnership(videoId, userId)) === false) {
             return reply.status(404).send({
-                message: 'Post not found',
+                message: 'Video not found',
             });
         }
 
         try {
-            await postService.delete(postId);
+            await videoService.delete(videoId);
 
-            if (existsSync(join(config.mediaDir, `${postId}.mp4`))) {
-                await rm(join(config.mediaDir, `${postId}.mp4`));
+            if (existsSync(join(config.mediaDir, `${videoId}.mp4`))) {
+                await rm(join(config.mediaDir, `${videoId}.mp4`));
             }
 
-            if (existsSync(join(config.thumbDir, `${postId}.jpeg`))) {
-                await rm(join(config.thumbDir, `${postId}.jpeg`));
+            if (existsSync(join(config.thumbDir, `${videoId}.jpeg`))) {
+                await rm(join(config.thumbDir, `${videoId}.jpeg`));
             }
         } catch (error) {
             logger.log({
                 level: 'error',
-                label: 'handler:post:deletePost_v1',
+                label: 'handler:video:deleteVideo_v1',
                 message: error.message,
             });
 
             return reply.status(500).send({
-                message: 'Failed to delete post',
+                message: 'Failed to delete video',
             });
         }
 
         return reply.status(200).send({
-            message: 'Post deleted',
+            message: 'Video deleted',
         });
     },
 };
