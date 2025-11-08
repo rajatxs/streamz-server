@@ -65,6 +65,11 @@ export async function startServerInstance(options) {
         decorateReply: false,
     });
     instance.register(FastifyStatic, {
+        root: config.uploadDir,
+        prefix: '/uploads/files',
+        decorateReply: false,
+    });
+    instance.register(FastifyStatic, {
         root: config.thumbDir,
         prefix: '/media/thumbs',
         decorateReply: false,
