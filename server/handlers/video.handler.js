@@ -1,8 +1,8 @@
 import util from 'util';
-import { join } from 'path';
+import { join, extname } from 'path';
 import { Video } from '../../models/Video.js';
 import { createWriteStream, existsSync } from 'fs';
-import { rename, rm } from 'fs/promises';
+import { rename, rm, readdir } from 'fs/promises';
 import { pipeline } from 'stream';
 import logger from '../../utils/logger.js';
 import config from '../../config.js';
@@ -80,6 +80,32 @@ export default {
     },
 
     /**
+     * Returns a list of uploaded videos
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    async getUploadedVideos_v1(request, reply) {
+        /** @type {string[]} */
+        let videos = [];
+
+        try {
+            videos = await readdir(config.uploadDir);
+        } catch (error) {
+            logger.log({
+                level: 'error',
+                label: 'handler:video:getUploadedVideos_v1',
+                message: error.message,
+            });
+
+            return reply.status(500).send({
+                message: 'Failed to get uploaded videos',
+            });
+        }
+
+        return reply.status(200).send(videos);
+    },
+
+    /**
      * Creates a new video
      * @type {import('fastify').RouteHandler}
      * @version 1
@@ -88,8 +114,23 @@ export default {
         /** @type {Video} */
         const video = request.body;
 
+        /** @type {string} */
+        const filename = request.body.filename;
+
+        /** @type {string} */
+        const sourceFile = join(config.uploadDir, filename);
+
+        /** @type {string} */
+        const sourceFileExt = extname(filename);
+
         /** @type {number} */
         const userId = Number(Reflect.get(request, 'userId'));
+
+        if (!existsSync(sourceFile)) {
+            return reply.status(404).send({
+                message: 'Video file is not available',
+            });
+        }
 
         try {
             const id = await videoService.create({
@@ -102,6 +143,11 @@ export default {
             });
 
             const videoDetail = await videoService.get(id);
+
+            /** @type {string} */
+            const destFile = join(config.mediaDir, id.toString().concat(sourceFileExt));
+
+            await rename(sourceFile, destFile);
             return reply.status(201).send(videoDetail);
         } catch (error) {
             logger.log({

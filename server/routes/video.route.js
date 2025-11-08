@@ -22,18 +22,30 @@ export default function videoApiRoutes_v1(instance, options, done) {
     });
 
     instance.route({
+        method: 'GET',
+        url: '/uploaded',
+        onRequest: instance.basicAuth,
+        handler: videoHandlers.getUploadedVideos_v1,
+    });
+
+    instance.route({
         method: 'POST',
         url: '/',
         schema: {
             body: {
                 type: 'object',
-                required: ['title'],
+                required: ['title', 'filename'],
                 additionalProperties: false,
                 properties: {
                     title: {
                         type: 'string',
-                        minLength: 5,
+                        minLength: 3,
                         maxLength: 100,
+                    },
+                    filename: {
+                        type: 'string',
+                        minLength: 3,
+                        maxLength: 255,
                     },
                     description: {
                         type: 'string',
