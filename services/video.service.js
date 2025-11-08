@@ -1,89 +1,89 @@
 import { randomUUID } from 'crypto';
 import { parseDateToUnixTime } from '../utils/common.js';
-import { Post } from '../models/Post.js';
+import { Video } from '../models/Video.js';
 import { getRow, getRows, insertRow, updateRow, deleteRow } from '../utils/sqlite.js';
 import { Tag } from '../models/Tag.js';
 
 export default {
     /**
-     * Returns a post by id
+     * Returns a video by id
      * @param {number} id
-     * @returns {Promise<Post|null>}
+     * @returns {Promise<Video|null>}
      */
     async get(id) {
-        const row = await getRow('SELECT * FROM posts_public_view WHERE id=?;', [id]);
-        return row ? Post.fromRow(row) : null;
+        const row = await getRow('SELECT * FROM videos_public_view WHERE id=?;', [id]);
+        return row ? Video.fromRow(row) : null;
     },
 
     /**
-     * Returns a list of posts
+     * Returns a list of videos
      * @param {Record<string, string|number|boolean>} [options]
-     * @returns {Promise<Post[]>}
+     * @returns {Promise<Video[]>}
      */
     async getAll(options = {}) {
-        const rows = await getRows('SELECT * FROM posts_public_view LIMIT ? OFFSET ?;', [
+        const rows = await getRows('SELECT * FROM videos_public_view LIMIT ? OFFSET ?;', [
             options.limit,
             options.offset,
         ]);
 
         if (Array.isArray(rows)) {
-            return rows.map((row) => Post.fromRow(row));
+            return rows.map((row) => Video.fromRow(row));
         } else {
             return [];
         }
     },
 
     /**
-     * Returns a list of posts by query
+     * Returns a list of videos by query
      * @param {string} query
      * @param {Record<string, string|number|boolean>} [options]
-     * @returns {Promise<Post[]>}
+     * @returns {Promise<Video[]>}
      */
     async getByQuery(query, options = {}) {
         const rows = await getRows(
-            `SELECT * FROM posts_public_view WHERE title LIKE '%${query}%' OR desc LIKE '%${query}%' LIMIT ? OFFSET ?;`,
+            `SELECT * FROM videos_public_view WHERE title LIKE '%${query}%' OR desc LIKE '%${query}%' LIMIT ? OFFSET ?;`,
             [options.limit, options.offset],
         );
 
         if (Array.isArray(rows)) {
-            return rows.map((row) => Post.fromRow(row));
+            return rows.map((row) => Video.fromRow(row));
         } else {
             return [];
         }
     },
 
     /**
-     * Returns a list of tags by post id
-     * @param {number} postId
+     * Returns a list of tags by video id
+     * @param {number} videoId
      * @returns {Promise<Tag[]>}
      */
-    async getTagsById(postId) {
+    async getTagsById(videoId) {
         const rows = await getRows(
-            'SELECT tag.* FROM tags AS tag JOIN post_tags AS pt ON tag.id=pt.tag_id WHERE pt.post_id=? ORDER BY tag.name ASC;',
-            [postId],
+            'SELECT tag.* FROM tags AS tag JOIN video_tags AS pt ON tag.id=pt.tag_id WHERE pt.video_id=? ORDER BY tag.name ASC;',
+            [videoId],
         );
 
         return Array.isArray(rows) ? rows.map(Tag.fromRow) : [];
     },
 
     /**
-     * Checks if a post exists
+     * Checks if a video exists
      * @param {number} id
      * @returns {Promise<boolean>}
      */
     async isExists(id) {
-        const row = await getRow('SELECT COUNT(id) as count FROM posts WHERE id=?;', [id]);
+        const row = await getRow('SELECT COUNT(id) as count FROM videos WHERE id=?;', [id]);
         return row.count > 0;
     },
 
     /**
-     * Checks if a post belongs to a user
+     * Checks if a video belongs to a user
      * @param {number} id
      * @param {number} userId
      * @returns {Promise<boolean>}
      */
     async checkOwnership(id, userId) {
-        const row = await getRow('SELECT COUNT(id) as count FROM posts WHERE id=? AND user_id=?;', [
+        const row = await getRow('SELECT COUNT(id) as count FROM videos WHERE id=? AND user_id=?;', [
             id,
             userId,
         ]);
@@ -91,13 +91,13 @@ export default {
     },
 
     /**
-     * Creates a new post
-     * @param {Pick<Post, 'title'|'description'|'public'|'url'|'userId'} data
+     * Creates a new video
+     * @param {Pick<Video, 'title'|'description'|'public'|'url'|'userId'} data
      * @returns {Promise<number>}
      */
     async create(data) {
         return insertRow(
-            'INSERT INTO posts(slug, title, desc, public, url, user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
+            'INSERT INTO videos(slug, title, desc, public, url, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?);',
             [
                 randomUUID(),
                 data.title,
@@ -106,19 +106,18 @@ export default {
                 data.url,
                 data.userId,
                 parseDateToUnixTime(new Date()),
-                parseDateToUnixTime(new Date()),
             ],
         );
     },
 
     /**
-     * Updates a post
+     * Updates a video
      * @param {number} id
-     * @param {Pick<Post, 'title'|'description'|'public'|'url'|'userId'} data
+     * @param {Pick<Video, 'title'|'description'|'public'|'url'|'userId'} data
      * @returns {Promise<number>}
      */
     async update(id, data) {
-        return updateRow('UPDATE posts SET title=?, desc=?, public=? WHERE id=?;', [
+        return updateRow('UPDATE videos SET title=?, desc=?, public=? WHERE id=?;', [
             data.title,
             data.description,
             Number(data.public),
@@ -127,11 +126,11 @@ export default {
     },
 
     /**
-     * Deletes a post
+     * Deletes a video
      * @param {number} id
      * @returns {Promise<number>}
      */
     async delete(id) {
-        return deleteRow('DELETE FROM posts WHERE id=?;', [id]);
+        return deleteRow('DELETE FROM videos WHERE id=?;', [id]);
     },
 };

@@ -1,35 +1,41 @@
-import { Post } from '../models/Post.js';
 import { Tag } from '../models/Tag.js';
-import { getRow, getRows, insertRow, updateRow, deleteRow } from '../utils/sqlite.js';
+import { getRows, insertRow, deleteRow } from '../utils/sqlite.js';
 
-/** @returns {Promise<string[]>} */
+/**
+ * Get all tags
+ * @returns {Promise<string[]>}
+ */
 export async function getAllTags() {
     const rows = await getRows('SELECT DISTINCT id FROM tags;');
     return Array.isArray(rows) ? rows.map((row) => row.id) : [];
 }
 
 /**
- * @param {number} postId
+ * Get tags by video id
+ * @param {number} videoId
  * @returns {Promise<string[]>}
  */
-export async function getTagsByPostId(postId) {
-    const rows = await getRows('SELECT id FROM tags WHERE post_id=?;', [postId]);
+export async function getTagsByVideoId(videoId) {
+    const rows = await getRows('SELECT id FROM video_tags WHERE video_id=?;', [videoId]);
     return Array.isArray(rows) ? rows.map((row) => row.id) : [];
 }
 
-/** @param {Pick<Tag, 'id'|'postId'|'userId'>} data */
+/**
+ * Insert tag
+ * @param {Pick<Tag, 'id'|'name'|'createdAt'>} data 
+ */
 export async function insertTag(data) {
-    await insertRow('INSERT INTO tags(id, post_id, user_id) VALUES (?, ?, ?);', [
+    await insertRow('INSERT INTO tags(id, name, created_at) VALUES (?, ?, ?);', [
         data.id,
-        data.postId,
-        data.userId,
+        data.name,
+        data.createdAt,
     ]);
 }
 
 /**
- * @param {number} postId
- * @param {string} tag
+ * Delete tag by id
+ * @param {number} id
  */
-export async function deleteTag(postId, tag) {
-    await deleteRow('DELETE FROM tags WHERE id=? AND post_id=?;', [tag, postId]);
+export async function deleteTag(id) {
+    await deleteRow('DELETE FROM tags WHERE id=?;', [id]);
 }
