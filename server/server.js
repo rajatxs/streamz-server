@@ -8,7 +8,7 @@ import config from '../config.js';
 import logger from '../utils/logger.js';
 import authHandlers from './handlers/auth.handlers.js';
 import userApiRoutes from './routes/user.route.js';
-import postApiRoutes from './routes/post.route.js';
+import videoApiRoutes from './routes/video.route.js';
 
 /** @type {import('fastify').FastifyInstance} */
 var instance;
@@ -89,7 +89,7 @@ export async function startServerInstance(options) {
     });
 
     instance.register(userApiRoutes, { prefix: '/api/v1/user' });
-    instance.register(postApiRoutes, { prefix: '/api/v1/post' });
+    instance.register(videoApiRoutes, { prefix: '/api/v1/video' });
 
     instance.addHook('preHandler', function (request, reply, done) {
         const page = Number(request.query.page) || 1;

@@ -1,24 +1,24 @@
-import postHandlers from '../handlers/post.handler.js';
+import videoHandlers from '../handlers/video.handler.js';
 
 /**
- * Register all post related API routes
+ * Register all video related API routes
  * @version 1
  * @type {import('fastify').FastifyPluginCallback}
  * @returns {void}
  */
-export default function postApiRoutes_v1(instance, options, done) {
+export default function videoApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
         onRequest: instance.basicAuth,
-        handler: postHandlers.getPosts_v1,
+        handler: videoHandlers.getVideos_v1,
     });
 
     instance.route({
         method: 'GET',
         url: '/:id',
         onRequest: instance.basicAuth,
-        handler: postHandlers.getPost_v1,
+        handler: videoHandlers.getVideo_v1,
     });
 
     instance.route({
@@ -55,21 +55,21 @@ export default function postApiRoutes_v1(instance, options, done) {
             },
         },
         onRequest: instance.basicAuth,
-        handler: postHandlers.createPost_v1,
+        handler: videoHandlers.createVideo_v1,
     });
 
     instance.route({
         method: 'POST',
         url: '/:id/thumb',
         onRequest: instance.basicAuth,
-        handler: postHandlers.uploadPostThumbnail_v1,
+        handler: videoHandlers.uploadVideoThumbnail_v1,
     });
 
     instance.route({
         method: 'DELETE',
         url: '/:id',
         onRequest: instance.basicAuth,
-        handler: postHandlers.deletePost_v1,
+        handler: videoHandlers.deleteVideo_v1,
     });
 
     done();

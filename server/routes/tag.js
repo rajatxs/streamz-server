@@ -32,7 +32,7 @@ export function tagApiRoutes_v1(instance, options, done) {
         schema: {
             body: {
                 type: 'object',
-                required: ['tag', 'postId'],
+                required: ['tag', 'videoId'],
                 additionalProperties: false,
                 properties: {
                     tag: {
@@ -40,7 +40,7 @@ export function tagApiRoutes_v1(instance, options, done) {
                         minLength: 2,
                         maxLength: 50,
                     },
-                    postId: {
+                    videoId: {
                         type: 'number',
                         minimum: 1,
                     },
