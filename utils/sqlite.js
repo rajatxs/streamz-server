@@ -84,21 +84,20 @@ export function runPrescript() {
                 uname VARCHAR(12) NOT NULL UNIQUE,
                 name VARCHAR(60),
                 pswd_hash TEXT NOT NULL,
-                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
-                updated_at INTEGER DEFAULT (STRFTIME('%s','now'))
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
-        CREATE_TABLE_POSTS: `
-            CREATE TABLE IF NOT EXISTS \`posts\` (
+        CREATE_TABLE_VIDEOS: `
+            CREATE TABLE IF NOT EXISTS \`videos\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 slug CHAR(36) NOT NULL UNIQUE,
                 title VARCHAR(100) NOT NULL,
                 public BOOLEAN DEFAULT 1,
                 desc TEXT,
                 url TEXT,
+                duration INTEGER,
                 user_id INTEGER REFERENCES users(id),
-                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
-                updated_at INTEGER DEFAULT (STRFTIME('%s','now'))
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
         CREATE_TABLE_TAGS: `
@@ -108,37 +107,36 @@ export function runPrescript() {
                 created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
-        CREATE_TABLE_POST_TAGS: `
-            CREATE TABLE IF NOT EXISTS \`post_tags\` (
+        CREATE_TABLE_VIDEO_TAGS: `
+            CREATE TABLE IF NOT EXISTS \`video_tags\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                post_id INTEGER REFERENCES posts(id),
+                video_id INTEGER REFERENCES videos(id),
                 tag_id INTEGER REFERENCES tags(id),
                 created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
         CREATE_VIEW_USERS: `
             CREATE VIEW IF NOT EXISTS \`users_active_view\` AS 
-            SELECT id, uname, name, pswd_hash, enabled, created_at, updated_at 
+            SELECT id, uname, name, pswd_hash, enabled, created_at 
             FROM users WHERE enabled=1 ORDER BY id DESC;
         `,
-        CREATE_VIEW_POSTS: `
-            CREATE VIEW IF NOT EXISTS \`posts_public_view\` AS 
+        CREATE_VIEW_VIDEOS: `
+            CREATE VIEW IF NOT EXISTS \`videos_public_view\` AS 
             SELECT 
-                post.id, 
-                post.slug, 
-                post.title, 
-                post.public, 
-                post.desc, 
-                post.url, 
-                post.user_id, 
-                post.created_at, 
-                post.updated_at, 
+                video.id, 
+                video.slug, 
+                video.title, 
+                video.public, 
+                video.desc, 
+                video.url, 
+                video.user_id, 
+                video.created_at, 
                 user.uname AS user_uname, 
                 user.name AS user_name 
-            FROM posts AS post
-            JOIN users AS user ON post.user_id = user.id 
-            WHERE user.enabled=1 AND post.public=1 
-            ORDER BY post.id DESC;
+            FROM videos AS video
+            JOIN users AS user ON video.user_id = user.id 
+            WHERE user.enabled=1 AND video.public=1 
+            ORDER BY video.id DESC;
         `,
     };
 
