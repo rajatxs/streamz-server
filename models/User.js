@@ -19,9 +19,6 @@ export class User {
     /** @type {Date} */
     createdAt = new Date();
 
-    /** @type {Date} */
-    updatedAt = new Date();
-
     /**
      * Parse `User` from database row
      * @param {object} row
@@ -36,7 +33,6 @@ export class User {
         user.name = row.name;
         user.passwordHash = row.pswd_hash;
         user.createdAt = parseUnixTime(row.created_at);
-        user.updatedAt = parseUnixTime(row.updated_at);
         return user;
     }
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto'
 import { parseUnixTime } from '../utils/common.js';
 
-export class Post {
+export class Video {
     /** @type {number} */
     id = NaN;
 
@@ -32,28 +32,24 @@ export class Post {
     /** @type {Date} */
     createdAt = new Date();
 
-    /** @type {Date} */
-    updatedAt = new Date();
-
     /**
-     * Parse Post from database row
+     * Parse Video from database row
      * @param {object} row
-     * @returns {Post}
+     * @returns {Video}
      */
     static fromRow(row) {
-        const post = new Post();
+        const video = new Video();
 
-        post.id = row.id;
-        post.slug = row.slug;
-        post.title = row.title;
-        post.description = row.desc;
-        post.public = Boolean(row.public);
-        post.url = row.url;
-        post.userId = row.user_id;
-        post.userUname = row.user_uname;
-        post.userName = row.user_name;
-        post.createdAt = parseUnixTime(row.created_at);
-        post.updatedAt = parseUnixTime(row.updated_at);
-        return post;
+        video.id = row.id;
+        video.slug = row.slug;
+        video.title = row.title;
+        video.description = row.desc;
+        video.public = Boolean(row.public);
+        video.url = row.url;
+        video.userId = row.user_id;
+        video.userUname = row.user_uname;
+        video.userName = row.user_name;
+        video.createdAt = parseUnixTime(row.created_at);
+        return video;
     }
 }
