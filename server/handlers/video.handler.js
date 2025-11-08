@@ -97,6 +97,7 @@ export default {
                 description: video.description,
                 public: video.public,
                 url: video.url,
+                duration: video.duration,
                 userId,
             });
 

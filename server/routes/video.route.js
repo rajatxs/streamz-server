@@ -51,6 +51,11 @@ export default function videoApiRoutes_v1(instance, options, done) {
                         maxLength: 2048,
                         default: '',
                     },
+                    duration: {
+                        type: 'integer',
+                        nullable: true,
+                        default: null,
+                    },
                 },
             },
         },

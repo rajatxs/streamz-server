@@ -129,6 +129,7 @@ export function runPrescript() {
                 video.public, 
                 video.desc, 
                 video.url, 
+                video.duration, 
                 video.user_id, 
                 video.created_at, 
                 user.uname AS user_uname, 

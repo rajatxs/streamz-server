@@ -21,6 +21,9 @@ export class Video {
     url = '';
 
     /** @type {number} */
+    duration = NaN;
+
+    /** @type {number} */
     userId = NaN;
 
     /** @type {string} */
@@ -46,6 +49,7 @@ export class Video {
         video.description = row.desc;
         video.public = Boolean(row.public);
         video.url = row.url;
+        video.duration = row.duration;
         video.userId = row.user_id;
         video.userUname = row.user_uname;
         video.userName = row.user_name;

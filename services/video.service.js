@@ -92,18 +92,19 @@ export default {
 
     /**
      * Creates a new video
-     * @param {Pick<Video, 'title'|'description'|'public'|'url'|'userId'} data
+     * @param {Pick<Video, 'title'|'description'|'public'|'url'|'duration'|'userId'} data
      * @returns {Promise<number>}
      */
     async create(data) {
         return insertRow(
-            'INSERT INTO videos(slug, title, desc, public, url, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?);',
+            'INSERT INTO videos(slug, title, desc, public, url, duration, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?);',
             [
                 randomUUID(),
                 data.title,
                 data.description,
                 Number(data.public),
                 data.url,
+                data.duration,
                 data.userId,
                 parseDateToUnixTime(new Date()),
             ],
