@@ -64,15 +64,20 @@ export default {
             const tagDetail = await tagService.get(id);
             return reply.status(201).send(tagDetail);
         } catch (error) {
-            logger.log({
-                level: 'error',
-                label: 'handler:tag:createTag_v1',
-                message: error.message,
-            });
-
-            return reply.status(500).send({
-                message: 'Failed to create tag',
-            });
+            if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+                return reply.status(409).send({
+                    message: 'Tag already exists',
+                });
+            } else {
+                logger.log({
+                    level: 'error',
+                    label: 'handler:tag:createTag_v1',
+                    message: error.message,
+                });
+                return reply.status(500).send({
+                    message: 'Failed to create tag',
+                });
+            }
         }
     },
 
