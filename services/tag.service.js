@@ -27,8 +27,8 @@ export default {
      * @param {string} name
      * @returns {Promise<number>}
      */
-    async create(name) {
-        return await insertRow('INSERT INTO tags(name, created_at) VALUES (?, ?);', [
+    create(name) {
+        return insertRow('INSERT INTO tags(name, created_at) VALUES (?, ?);', [
             name,
             parseDateToUnixTime(new Date()),
         ]);
