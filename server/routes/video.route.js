@@ -83,6 +83,39 @@ export default function videoApiRoutes_v1(instance, options, done) {
     });
 
     instance.route({
+        method: 'PUT',
+        url: '/:id',
+        schema: {
+            body: {
+                type: 'object',
+                required: ['title', 'description', 'url'],
+                additionalProperties: false,
+                properties: {
+                    title: {
+                        type: 'string',
+                        minLength: 3,
+                        maxLength: 100,
+                    },
+                    description: {
+                        type: 'string',
+                        default: '',
+                        maxLength: 5000,
+                    },
+                    url: {
+                        type: 'string',
+                        format: 'url',
+                        nullable: true,
+                        maxLength: 2048,
+                        default: '',
+                    },
+                },
+            },
+        },
+        onRequest: instance.basicAuth,
+        handler: videoHandlers.updateVideo_v1,
+    });
+
+    instance.route({
         method: 'DELETE',
         url: '/:id',
         onRequest: instance.basicAuth,

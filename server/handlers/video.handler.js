@@ -76,6 +76,12 @@ export default {
             });
         }
 
+        if (!video) {
+            return reply.status(404).send({
+                message: 'Video not found',
+            });
+        }
+
         return reply.status(200).send(video);
     },
 
@@ -198,6 +204,53 @@ export default {
         });
     },
 
+    /**
+     * Updates a video
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    async updateVideo_v1(request, reply) {
+        /** @type {number} */
+        const videoId = Number(request.params.id);
+
+        /** @type {number} */
+        const userId = Number(Reflect.get(request, 'userId'));
+
+        const data = request.body;
+
+        if ((await videoService.checkOwnership(videoId, userId)) === false) {
+            return reply.status(404).send({
+                message: 'Video not found',
+            });
+        }
+
+        try {
+            const updatedId = await videoService.update(videoId, {
+                title: data.title,
+                description: data.description,
+                url: data.url,
+            });
+
+            const videoDetail = await videoService.get(updatedId);
+            return reply.status(200).send(videoDetail);
+        } catch (error) {
+            logger.log({
+                level: 'error',
+                label: 'handler:video:updateVideo_v1',
+                message: error.message,
+            });
+
+            return reply.status(500).send({
+                message: 'Failed to update video',
+            });
+        }
+    },
+
+    /**
+     * Deletes a video
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
     async deleteVideo_v1(request, reply) {
         /** @type {number} */
         const videoId = Number(request.params.id);

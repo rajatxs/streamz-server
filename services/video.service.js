@@ -114,14 +114,14 @@ export default {
     /**
      * Updates a video
      * @param {number} id
-     * @param {Pick<Video, 'title'|'description'|'public'|'url'|'userId'} data
+     * @param {Pick<Video, 'title'|'description'|'url'} data
      * @returns {Promise<number>}
      */
     async update(id, data) {
-        return updateRow('UPDATE videos SET title=?, desc=?, public=? WHERE id=?;', [
+        return updateRow('UPDATE videos SET title=?, desc=?, url=? WHERE id=?;', [
             data.title,
             data.description,
-            Number(data.public),
+            data.url,
             id,
         ]);
     },
