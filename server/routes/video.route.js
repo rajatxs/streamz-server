@@ -29,6 +29,27 @@ export default function videoApiRoutes_v1(instance, options, done) {
     });
 
     instance.route({
+        method: 'GET',
+        url: '/:id/tags',
+        onRequest: instance.basicAuth,
+        handler: videoHandlers.getVideoTags_v1,
+    });
+
+    instance.route({
+        method: 'POST',
+        url: '/:id/tags/:tagId',
+        onRequest: instance.basicAuth,
+        handler: videoHandlers.addVideoTag_v1,
+    });
+
+    instance.route({
+        method: 'DELETE',
+        url: '/:id/tags/:tagId',
+        onRequest: instance.basicAuth,
+        handler: videoHandlers.removeVideoTag_v1,
+    });
+
+    instance.route({
         method: 'POST',
         url: '/',
         schema: {

@@ -88,18 +88,25 @@ export default {
      */
     async deleteTag_v1(request, reply) {
         try {
-            const tag = await tagService.delete(request.params.id);
-            return reply.status(200).send(tag);
+            const id = request.params.id;
+            await tagService.delete(id);
+            return reply.status(200).send({ id });
         } catch (error) {
-            logger.log({
-                level: 'error',
-                label: 'handler:tag:deleteTag_v1',
-                message: error.message,
-            });
+            if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+                return reply.status(409).send({
+                    message: 'Tag is used by a stream',
+                });
+            } else {
+                logger.log({
+                    level: 'error',
+                    label: 'handler:tag:deleteTag_v1',
+                    message: error.message,
+                });
 
-            return reply.status(500).send({
-                message: 'Failed to delete tag',
-            });
+                return reply.status(500).send({
+                    message: 'Failed to delete tag',
+                });
+            }
         }
     },
 };

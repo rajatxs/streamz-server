@@ -1,9 +1,10 @@
 import util from 'util';
+import { pipeline } from 'stream';
 import { join, extname } from 'path';
 import { Video } from '../../models/Video.js';
+import { Tag } from '../../models/Tag.js';
 import { createWriteStream, existsSync } from 'fs';
 import { rename, rm, readdir } from 'fs/promises';
-import { pipeline } from 'stream';
 import logger from '../../utils/logger.js';
 import config from '../../config.js';
 import videoService from '../../services/video.service.js';
@@ -289,5 +290,102 @@ export default {
         return reply.status(200).send({
             message: 'Video deleted',
         });
+    },
+
+    /**
+     * Returns a list of tags by video id
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    async getVideoTags_v1(request, reply) {
+        /** @type {number} */
+        const id = Number(request.params.id);
+
+        /** @type {Tag[]} */
+        let tags = [];
+
+        try {
+            tags = await videoService.getTagsById(id);
+        } catch (error) {
+            logger.log({
+                level: 'error',
+                label: 'handler:video:getVideoTags_v1',
+                message: error.message,
+            });
+
+            return reply.status(500).send({
+                message: 'Failed to get video tags',
+            });
+        }
+
+        return reply.status(200).send(tags);
+    },
+
+    /**
+     * Adds a tag to a video
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    async addVideoTag_v1(request, reply) {
+        /** @type {number} */
+        const videoId = Number(request.params.id);
+
+        /** @type {number} */
+        const tagId = Number(request.params.tagId);
+
+        try {
+            await videoService.addTag(videoId, tagId);
+            const tags = await videoService.getTagsById(videoId);
+            return reply.status(200).send(tags);
+        } catch (error) {
+            if (error.code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
+                return reply.status(409).send({
+                    message: 'Tag already exists',
+                });
+            } else if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+                return reply.status(409).send({
+                    message: 'Tag not found',
+                });
+            } else {
+                logger.log({
+                    level: 'error',
+                    label: 'handler:video:addVideoTag_v1',
+                    message: error.message,
+                });
+
+                return reply.status(500).send({
+                    message: 'Failed to add video tag',
+                });
+            }
+        }
+    },
+
+    /**
+     * Removes a tag from a video
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    async removeVideoTag_v1(request, reply) {
+        /** @type {number} */
+        const videoId = Number(request.params.id);
+
+        /** @type {number} */
+        const tagId = Number(request.params.tagId);
+
+        try {
+            await videoService.removeTag(videoId, tagId);
+            const tags = await videoService.getTagsById(videoId);
+            return reply.status(200).send(tags);
+        } catch (error) {
+            logger.log({
+                level: 'error',
+                label: 'handler:video:removeVideoTag_v1',
+                message: error.message,
+            });
+
+            return reply.status(500).send({
+                message: 'Failed to remove video tag',
+            });
+        }
     },
 };
