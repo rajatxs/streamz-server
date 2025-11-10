@@ -109,10 +109,11 @@ export function runPrescript() {
         `,
         CREATE_TABLE_VIDEO_TAGS: `
             CREATE TABLE IF NOT EXISTS \`video_tags\` (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                video_id INTEGER REFERENCES videos(id),
-                tag_id INTEGER REFERENCES tags(id),
-                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
+                video_id INTEGER REFERENCES videos(id) NOT NULL,
+                tag_id INTEGER REFERENCES tags(id) NOT NULL,
+                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
+
+                PRIMARY KEY (video_id, tag_id)
             );
         `,
         CREATE_VIEW_USERS: `

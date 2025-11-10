@@ -59,11 +59,34 @@ export default {
      */
     async getTagsById(videoId) {
         const rows = await getRows(
-            'SELECT tag.* FROM tags AS tag JOIN video_tags AS pt ON tag.id=pt.tag_id WHERE pt.video_id=? ORDER BY tag.name ASC;',
+            'SELECT tag.* FROM tags AS tag JOIN video_tags AS vt ON tag.id=vt.tag_id WHERE vt.video_id=? ORDER BY tag.name ASC;',
             [videoId],
         );
 
         return Array.isArray(rows) ? rows.map(Tag.fromRow) : [];
+    },
+
+    /**
+     * Adds a tag to a video
+     * @param {number} videoId
+     * @param {number} tagId
+     * @returns {Promise<number>}
+     */
+    async addTag(videoId, tagId) {
+        return insertRow(
+            'INSERT INTO video_tags(video_id, tag_id, created_at) VALUES (?, ?, ?);',
+            [videoId, tagId, parseDateToUnixTime(new Date())],
+        );
+    },
+
+    /**
+     * Removes a tag from a video
+     * @param {number} videoId
+     * @param {number} tagId
+     * @returns {Promise<number>}
+     */
+    async removeTag(videoId, tagId) {
+        return deleteRow('DELETE FROM video_tags WHERE video_id=? AND tag_id=?;', [videoId, tagId]);
     },
 
     /**
