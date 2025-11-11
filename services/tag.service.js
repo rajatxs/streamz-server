@@ -40,6 +40,7 @@ export default {
      * @returns {Promise<number>}
      */
     async delete(id) {
+        await deleteRow('DELETE FROM video_tags WHERE tag_id=?;', [id]);
         return await deleteRow('DELETE FROM tags WHERE id=?;', [id]);
     },
 };
