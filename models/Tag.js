@@ -1,12 +1,14 @@
+import { parseUnixTime } from '../utils/common.js';
+
 export class Tag {
     /** @type {string} */
     id = '';
 
-    /** @type {number} */
-    postId = NaN;
+    /** @type {string} */
+    name = '';
 
-    /** @type {number} */
-    userId = NaN;
+    /** @type {Date} */
+    createdAt = new Date();
 
     /**
      * Parse row from database row
@@ -17,8 +19,8 @@ export class Tag {
         const tag = new Tag();
 
         tag.id = String(row.id);
-        tag.postId = Number(row.post_id);
-        tag.userId = Number(row.user_id);
+        tag.name = String(row.name);
+        tag.createdAt = parseUnixTime(row.created_at);
         return tag;
     }
 }

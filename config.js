@@ -12,7 +12,7 @@ export default {
      * @type {string}
      */
     get DEFAULT_DATA_DIR() {
-        return join(homedir(), '.stzdata');
+        return join(homedir(), '.streamz');
     },
 
     /**
@@ -82,7 +82,7 @@ export default {
         }
 
         Reflect.set(global.config, 'dataDir', dataDir);
-        Reflect.set(global.config, 'databaseFile', join(dataDir, 'stz.db'));
+        Reflect.set(global.config, 'databaseFile', join(dataDir, 'streamz_v2.db'));
         Reflect.set(global.config, 'mediaDir', join(dataDir, 'media'));
         Reflect.set(global.config, 'thumbDir', join(dataDir, 'thumbs'));
         Reflect.set(global.config, 'uploadDir', join(dataDir, 'uploads'));

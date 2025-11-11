@@ -18,6 +18,7 @@ export function getRow(query, params = []) {
  * Reads multiple rows from database collection
  * @param {string} query
  * @param {any[]} params
+ * @returns {Promise<Array>}
  */
 export function getRows(query, params = []) {
     return instance.prepare(query).all(params);
@@ -70,45 +71,74 @@ export function runStatement(query, params = []) {
     stmt.run(params);
 }
 
-function prescript() {
+/**
+ * Run prescript queries
+ * @returns {Promise<void>}
+ */
+export function runPrescript() {
     const queries = {
         CREATE_TABLE_USERS: `
             CREATE TABLE IF NOT EXISTS \`users\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                enabled BOOLEAN DEFAULT 1,
                 uname VARCHAR(12) NOT NULL UNIQUE,
                 name VARCHAR(60),
                 pswd_hash TEXT NOT NULL,
-                active BOOLEAN DEFAULT 1,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
             );
         `,
-        CREATE_TABLE_POSTS: `
-            CREATE TABLE IF NOT EXISTS \`posts\` (
+        CREATE_TABLE_VIDEOS: `
+            CREATE TABLE IF NOT EXISTS \`videos\` (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(100) DEFAULT "New post",
-                desc TEXT,
-                state VARCHAR(12) DEFAULT "created",
+                slug CHAR(36) NOT NULL UNIQUE,
+                title VARCHAR(100) NOT NULL,
                 public BOOLEAN DEFAULT 1,
+                desc TEXT,
                 url TEXT,
+                duration INTEGER,
                 user_id INTEGER REFERENCES users(id),
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
+            );
+        `,
+        CREATE_TABLE_TAGS: `
+            CREATE TABLE IF NOT EXISTS \`tags\` (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name VARCHAR(60) NOT NULL UNIQUE,
+                created_at INTEGER DEFAULT (STRFTIME('%s','now'))
+            );
+        `,
+        CREATE_TABLE_VIDEO_TAGS: `
+            CREATE TABLE IF NOT EXISTS \`video_tags\` (
+                video_id INTEGER REFERENCES videos(id) NOT NULL,
+                tag_id INTEGER REFERENCES tags(id) NOT NULL,
+                created_at INTEGER DEFAULT (STRFTIME('%s','now')),
+
+                PRIMARY KEY (video_id, tag_id)
             );
         `,
         CREATE_VIEW_USERS: `
             CREATE VIEW IF NOT EXISTS \`users_active_view\` AS 
-            SELECT id, uname, name, pswd_hash, active,
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at, 
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', updated_at) AS updated_at 
-            FROM users WHERE active=1 ORDER BY id DESC;
+            SELECT id, uname, name, pswd_hash, enabled, created_at 
+            FROM users WHERE enabled=1 ORDER BY id DESC;
         `,
-        CREATE_VIEW_POSTS: `
-            CREATE VIEW IF NOT EXISTS \`posts_public_view\` AS 
-            SELECT id, title, desc, state, public, url, user_id,
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', created_at) AS created_at, 
-            STRFTIME('%Y-%m-%dT%H:%M:%SZ', updated_at) AS updated_at 
-            FROM posts WHERE public=1 ORDER BY id DESC;
+        CREATE_VIEW_VIDEOS: `
+            CREATE VIEW IF NOT EXISTS \`videos_public_view\` AS 
+            SELECT 
+                video.id, 
+                video.slug, 
+                video.title, 
+                video.public, 
+                video.desc, 
+                video.url, 
+                video.duration, 
+                video.user_id, 
+                video.created_at, 
+                user.uname AS user_uname, 
+                user.name AS user_name 
+            FROM videos AS video
+            JOIN users AS user ON video.user_id = user.id 
+            WHERE user.enabled=1 AND video.public=1 
+            ORDER BY video.id DESC;
         `,
     };
 
@@ -159,8 +189,8 @@ export async function openSQLiteDatabase(setup = true) {
             message: `Opened ${dbFile}`,
         });
 
-        if (setup) {
-            await prescript();
+        if (instance) {
+            await runPrescript();
         }
     } catch (error) {
         logger.log({

@@ -1,9 +1,4 @@
-import {
-    handleGetAllTagList_v1,
-    handleGetTagList_v1,
-    handleCreateTag_v1,
-    handleDeleteTag_v1,
-} from '../handlers/tag.js';
+import tagHandler from '../handlers/tag.handler.js';
 
 /**
  * Register all tag related API routes
@@ -11,19 +6,19 @@ import {
  * @type {import('fastify').FastifyPluginCallback}
  * @returns {void}
  */
-export function tagApiRoutes_v1(instance, options, done) {
+export default function tagApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
         onRequest: instance.basicAuth,
-        handler: handleGetAllTagList_v1,
+        handler: tagHandler.getTags_v1,
     });
 
     instance.route({
         method: 'GET',
-        url: '/:pid',
+        url: '/:id',
         onRequest: instance.basicAuth,
-        handler: handleGetTagList_v1,
+        handler: tagHandler.getTag_v1,
     });
 
     instance.route({
@@ -32,30 +27,26 @@ export function tagApiRoutes_v1(instance, options, done) {
         schema: {
             body: {
                 type: 'object',
-                required: ['tag', 'postId'],
+                required: ['name'],
                 additionalProperties: false,
                 properties: {
-                    tag: {
+                    name: {
                         type: 'string',
                         minLength: 2,
-                        maxLength: 50,
-                    },
-                    postId: {
-                        type: 'number',
-                        minimum: 1,
+                        maxLength: 60,
                     },
                 },
             },
         },
         onRequest: instance.basicAuth,
-        handler: handleCreateTag_v1,
+        handler: tagHandler.createTag_v1,
     });
 
     instance.route({
         method: 'DELETE',
-        url: '/:tid/:pid',
+        url: '/:id',
         onRequest: instance.basicAuth,
-        handler: handleDeleteTag_v1,
+        handler: tagHandler.deleteTag_v1,
     });
 
     done();
