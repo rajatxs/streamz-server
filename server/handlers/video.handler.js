@@ -27,12 +27,17 @@ export default {
         /** @type {string} */
         const query = request.query.q || '';
 
+        /** @type {number|null} */
+        const tag = request.query.tag || null;
+
         /** @type {Video[]} */
         let list = [];
 
         try {
             if (typeof query === 'string' && query.length > 0) {
                 list = await videoService.getByQuery(query, { limit, offset });
+            } else if (tag !== null) {
+                list = await videoService.getVideosByTagId(tag, { limit, offset });
             } else {
                 list = await videoService.getAll({ limit, offset });
             }

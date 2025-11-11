@@ -67,16 +67,37 @@ export default {
     },
 
     /**
+     * Returns a list of videos by tag id
+     * @param {number} id
+     * @param {Record<string, string|number|boolean>} [options]
+     * @returns {Promise<Video[]>}
+     */
+    async getVideosByTagId(id, options = {}) {
+        const rows = await getRows(
+            `SELECT video.* 
+            FROM videos_public_view AS video 
+            JOIN video_tags AS vt 
+            ON video.id = vt.video_id 
+            WHERE vt.tag_id=?
+            ORDER BY video.id DESC
+            LIMIT ? OFFSET ?;`,
+            [id, options.limit, options.offset],
+        );
+        return Array.isArray(rows) ? rows.map(Video.fromRow) : [];
+    },
+
+    /**
      * Adds a tag to a video
      * @param {number} videoId
      * @param {number} tagId
      * @returns {Promise<number>}
      */
     async addTag(videoId, tagId) {
-        return insertRow(
-            'INSERT INTO video_tags(video_id, tag_id, created_at) VALUES (?, ?, ?);',
-            [videoId, tagId, parseDateToUnixTime(new Date())],
-        );
+        return insertRow('INSERT INTO video_tags(video_id, tag_id, created_at) VALUES (?, ?, ?);', [
+            videoId,
+            tagId,
+            parseDateToUnixTime(new Date()),
+        ]);
     },
 
     /**
@@ -106,10 +127,10 @@ export default {
      * @returns {Promise<boolean>}
      */
     async checkOwnership(id, userId) {
-        const row = await getRow('SELECT COUNT(id) as count FROM videos WHERE id=? AND user_id=?;', [
-            id,
-            userId,
-        ]);
+        const row = await getRow(
+            'SELECT COUNT(id) as count FROM videos WHERE id=? AND user_id=?;',
+            [id, userId],
+        );
         return row.count > 0;
     },
 

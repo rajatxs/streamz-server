@@ -10,6 +10,34 @@ export default function videoApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
+        schema: {
+            querystring: {
+                type: 'object',
+                required: [],
+                additionalProperties: false,
+                properties: {
+                    limit: {
+                        type: 'integer',
+                        minimum: 1,
+                        maximum: 100,
+                        default: 100,
+                    },
+                    offset: {
+                        type: 'integer',
+                        minimum: 0,
+                        default: 0,
+                    },
+                    q: {
+                        type: 'string',
+                        default: '',
+                    },
+                    tag: {
+                        type: 'integer',
+                        default: null,
+                    },
+                },
+            },
+        },
         onRequest: instance.basicAuth,
         handler: videoHandlers.getVideos_v1,
     });
