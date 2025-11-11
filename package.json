@@ -10,7 +10,7 @@
     "type": "module",
     "types": "index.d.ts",
     "license": "ISC",
-    "markdown": "github",
+    "markdown": "standard",
     "scripts": {
         "start": "node cmd/streamz.js start",
         "dev:start": "nodemon cmd/streamz.js start -r appdata",
@@ -23,7 +23,7 @@
     "author": {
         "name": "Rajat Sharma",
         "email": "rajatxt@proton.me",
-        "url": "https://github.com/rajatxs"
+        "url": "https://gitlab.com/rajatxs"
     },
     "dependencies": {
         "@fastify/basic-auth": "^6.0.1",
