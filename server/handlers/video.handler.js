@@ -131,6 +131,7 @@ export default {
         if (existsSync(videoFilePath)) {
             send(request.raw, videoFilePath)
                 .on('headers', function (res) {
+                    res.setHeader('Access-Control-Allow-Origin', '*');
                     res.setHeader('Content-Type', 'video/mp4');
                 })
                 .pipe(reply.raw);
