@@ -1,9 +1,10 @@
 import util from 'util';
-import { pipeline } from 'stream';
 import { join, extname } from 'path';
+import send from 'send';
+import { pipeline } from 'stream';
+import { createWriteStream, existsSync } from 'fs';
 import { Video } from '../../models/Video.js';
 import { Tag } from '../../models/Tag.js';
-import { createWriteStream, existsSync } from 'fs';
 import { rename, rm, readdir } from 'fs/promises';
 import logger from '../../utils/logger.js';
 import config from '../../config.js';
@@ -115,6 +116,29 @@ export default {
         }
 
         return reply.status(200).send(videos);
+    },
+
+    /**
+     * Streams a video
+     * @type {import('fastify').RouteHandler}
+     * @version 1
+     */
+    streamVideo_v1(request, reply) {
+        /** @type {number} */
+        const id = Number(request.params.id);
+        const videoFilePath = join(config.mediaDir, `${id}.${config.mediaFormat}`);
+
+        if (existsSync(videoFilePath)) {
+            send(request.raw, videoFilePath)
+                .on('headers', function (res) {
+                    res.setHeader('Content-Type', 'video/mp4');
+                })
+                .pipe(reply.raw);
+        } else {
+            return reply.status(404).json({
+                message: 'Video not found',
+            });
+        }
     },
 
     /**
@@ -273,12 +297,12 @@ export default {
         try {
             await videoService.delete(videoId);
 
-            if (existsSync(join(config.mediaDir, `${videoId}.mp4`))) {
-                await rm(join(config.mediaDir, `${videoId}.mp4`));
+            if (existsSync(join(config.mediaDir, `${videoId}.${config.mediaFormat}`))) {
+                await rm(join(config.mediaDir, `${videoId}.${config.mediaFormat}`));
             }
 
-            if (existsSync(join(config.thumbDir, `${videoId}.jpeg`))) {
-                await rm(join(config.thumbDir, `${videoId}.jpeg`));
+            if (existsSync(join(config.thumbDir, `${videoId}.${config.thumbFormat}`))) {
+                await rm(join(config.thumbDir, `${videoId}.${config.thumbFormat}`));
             }
         } catch (error) {
             logger.log({

@@ -64,6 +64,12 @@ export default function videoApiRoutes_v1(instance, options, done) {
     });
 
     instance.route({
+        method: 'GET',
+        url: '/:id/stream',
+        handler: videoHandlers.streamVideo_v1,
+    });
+
+    instance.route({
         method: 'POST',
         url: '/:id/tags/:tagId',
         onRequest: instance.basicAuth,
