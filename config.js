@@ -64,6 +64,14 @@ export default {
     },
 
     /**
+     * Media format
+     * @type {string}
+     */
+    get mediaFormat() {
+        return 'mp4';
+    },
+
+    /**
      * @param {ConfigPresetOptions} options
      * @returns {void}
      */
