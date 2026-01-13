@@ -1,0 +1,21 @@
+# Dependencies (must be rebuilt inside container)
+node_modules
+test
+tests
+temp
+tmp
+logs
+appdata
+.streamz
+.DS_Store
+.vscode
+.git
+.gitignore
+.npm
+.cache
+
+.env
+.prettierrc
+.npmignore
+Dockerfile
+docker-compose.yml
