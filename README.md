@@ -19,7 +19,7 @@ A Node.js video library application built with Fastify web framework. Streamz al
 
 1. Clone the repository:
 ```bash
-git clone https://gitlab.com/rajatxs/streamz-server.git
+git clone https://gitea.prodex.cloud/streamz/server.git
 ```
 
 2. Install dependencies:
