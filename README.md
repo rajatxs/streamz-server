@@ -82,7 +82,7 @@ ISC License
 
 Rajat Sharma
 - Email: rajatxt@proton.me
-- Gitea: https://gitea.prodex.cloud/rajatxt
+- Gitea: https://gitea.prodex.cloud/rajat
 
 ## Contributing
 
